@@ -56,6 +56,9 @@ def send_notification(rate: float) -> None:
     logging.info("Notificação enviada com sucesso.")
 
 
+FLAG_FILE = os.path.join(os.path.dirname(__file__), "notified.flag")
+
+
 def main() -> None:
     logging.info(f"Verificando câmbio {CURRENCY_PAIR}...")
 
@@ -63,10 +66,18 @@ def main() -> None:
     logging.info(f"{CURRENCY_PAIR} atual: R$ {rate:.4f} | Threshold: R$ {THRESHOLD:.4f}")
 
     if rate < THRESHOLD:
-        logging.info("Abaixo do threshold — enviando notificação.")
-        send_notification(rate)
+        if os.path.exists(FLAG_FILE):
+            logging.info("Abaixo do threshold, mas notificação já enviada — aguardando recuperação.")
+        else:
+            logging.info("Abaixo do threshold — enviando notificação.")
+            send_notification(rate)
+            open(FLAG_FILE, "w").close()
     else:
-        logging.info("Acima do threshold — nenhuma ação.")
+        if os.path.exists(FLAG_FILE):
+            logging.info("Câmbio recuperou acima do threshold — resetando flag.")
+            os.remove(FLAG_FILE)
+        else:
+            logging.info("Acima do threshold — nenhuma ação.")
 
 
 if __name__ == "__main__":
