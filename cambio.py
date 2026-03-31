@@ -45,13 +45,13 @@ def send_notification(rate: float) -> None:
         f"Horário: {datetime.now().strftime('%d/%m/%Y %H:%M')}"
     )
 
+    headers = {"Authorization": f"Bearer {NOTIFY_TOKEN}"}
     payload = {
-        "token": NOTIFY_TOKEN,
         "project": "💴 Câmbio",
         "message": message,
     }
 
-    response = requests.post(NOTIFY_URL, json=payload, timeout=10)
+    response = requests.post(NOTIFY_URL, json=payload, headers=headers, timeout=10)
     response.raise_for_status()
     logging.info("Notificação enviada com sucesso.")
 
