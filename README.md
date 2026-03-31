@@ -1,6 +1,6 @@
-# cambio-jpy-brl
+# cambio-brl
 
-Monitora o câmbio JPY/BRL via [AwesomeAPI](https://docs.awesomeapi.com.br/) e envia uma notificação quando o valor cair abaixo de um threshold configurável.
+Monitora o câmbio de qualquer moeda para BRL via [AwesomeAPI](https://docs.awesomeapi.com.br/) e envia uma notificação quando o valor cair abaixo de um threshold configurável.
 
 ## Pré-requisitos
 
@@ -11,10 +11,10 @@ Monitora o câmbio JPY/BRL via [AwesomeAPI](https://docs.awesomeapi.com.br/) e e
 ## Instalação no Raspberry Pi
 
 ```bash
-# 1. Clone ou copie os arquivos para o Pi
+# 1. Clone o repositório
 cd ~
-git clone <repo-url> cambio-jpy-brl
-cd cambio-jpy-brl
+git clone https://github.com/seu-usuario/cambio-brl.git
+cd cambio-brl
 
 # 2. Crie e ative um virtualenv
 python3 -m venv venv
@@ -25,7 +25,7 @@ pip install -r requirements.txt
 
 # 4. Configure o .env
 cp .env.example .env
-nano .env   # preencha NOTIFY_TOKEN e THRESHOLD
+nano .env
 ```
 
 ## Configuração do .env
@@ -33,7 +33,10 @@ nano .env   # preencha NOTIFY_TOKEN e THRESHOLD
 | Variável | Descrição | Exemplo |
 |---|---|---|
 | `NOTIFY_TOKEN` | Token de autenticação da notify-api | `abc123...` |
+| `CURRENCY_PAIR` | Par de moedas no formato `FROM-TO` | `JPY-BRL` |
 | `THRESHOLD` | Valor em BRL abaixo do qual notifica | `0.0370` |
+
+Exemplos de pares suportados: `JPY-BRL`, `USD-BRL`, `EUR-BRL`, `GBP-BRL`.
 
 ## Teste manual
 
@@ -54,13 +57,13 @@ Adicione uma das linhas abaixo (ajuste o caminho conforme necessário):
 
 ```cron
 # A cada hora, das 8h às 22h (horário de Brasília)
-0 8-22 * * * /home/pi/cambio-jpy-brl/venv/bin/python /home/pi/cambio-jpy-brl/cambio.py
+0 8-22 * * * /home/pi/cambio-brl/venv/bin/python /home/pi/cambio-brl/cambio.py
 
 # A cada 30 minutos
-*/30 * * * * /home/pi/cambio-jpy-brl/venv/bin/python /home/pi/cambio-jpy-brl/cambio.py
+*/30 * * * * /home/pi/cambio-brl/venv/bin/python /home/pi/cambio-brl/cambio.py
 
 # Uma vez por dia às 9h
-0 9 * * * /home/pi/cambio-jpy-brl/venv/bin/python /home/pi/cambio-jpy-brl/cambio.py
+0 9 * * * /home/pi/cambio-brl/venv/bin/python /home/pi/cambio-brl/cambio.py
 ```
 
 > **Dica:** use o caminho absoluto do Python do venv para não depender do ambiente do shell no cron.
@@ -72,7 +75,7 @@ Adicione uma das linhas abaixo (ajuste o caminho conforme necessário):
 grep CRON /var/log/syslog | tail -20
 
 # Ver o log do script
-tail -f /home/pi/cambio-jpy-brl/cambio.log
+tail -f /home/pi/cambio-brl/cambio.log
 ```
 
 ### Fuso horário
